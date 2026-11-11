@@ -1,0 +1,11 @@
+shader:
+  uuid: 6400860063539446878
+albedo:
+  uuid: 18100000000000000001
+color: [0.35, 0.8, 1, 0.55]
+emissionColor: [0.15, 0.45, 0.8, 1]
+emissionIntensity: 0.12
+backFaceCulling: true
+specularValue: 0.02
+roughnessValue: 0.85
+metallicValue: 0

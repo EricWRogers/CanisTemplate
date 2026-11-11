@@ -22,8 +22,7 @@ void main()
     fragmentColor = vertexColor;
     fragmentUV = vec2(vertexUV.x, 1.0 - vertexUV.y);*/
 
-    gl_Position.xyz = (P * vec4(vertexPosition, 1.0)).xyz;
-    gl_Position.w = 1.0;
+    gl_Position = P * vec4(vertexPosition, 1.0);
     
     fragmentPosition = vertexPosition;
     fragmentColor = vertexColor;

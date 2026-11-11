@@ -5,7 +5,12 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # Keep the produced binary name in the same project settings file used by the
 # runtime/editor. `gameName` is the display title; `executableName` is the
 # filesystem-safe CMake target name.
-set(CANIS_PROJECT_CONFIG "${CMAKE_CURRENT_SOURCE_DIR}/project_settings/project.canis")
+set(CANIS_PROJECT_CONFIG "${CMAKE_CURRENT_SOURCE_DIR}/project_settings/project.canis" CACHE FILEPATH
+  "Project settings used for this build (release builds use a staged copy)")
+set(CANIS_BUILD_ASSETS_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/project/assets" CACHE PATH
+  "Assets to embed in web builds")
+set(CANIS_BUILD_SETTINGS_DIRECTORY "" CACHE PATH
+  "Optional staged runtime settings directory to embed in web builds")
 set(CANIS_EXECUTABLE_NAME "c-engine")
 if(EXISTS "${CANIS_PROJECT_CONFIG}")
   file(STRINGS "${CANIS_PROJECT_CONFIG}" CANIS_EXECUTABLE_NAME_LINE

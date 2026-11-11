@@ -65,6 +65,7 @@ add_library(GameCode ${GAME_CODE_LIBRARY_TYPE}
 )
 
 add_dependencies(GameCode GenerateRegisterScripts GenerateTags GenerateInputActions)
+canis_generate_editor_exports(GameCode "${CMAKE_CURRENT_SOURCE_DIR}/include" "${CMAKE_CURRENT_SOURCE_DIR}/src")
 
 # Include SDL3 headers if needed
 target_include_directories(GameCode PRIVATE
@@ -102,4 +103,9 @@ endif()
 
 if(BUILD_TESTING AND NOT CANIS_PLATFORM_WEB)
     add_test(NAME TagGenerationTests COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_tag_generation.py")
+    add_test(NAME ReleasePackagingTests COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/scripts/test-release-build.py")
+    if(UNIX)
+        add_test(NAME NativePackagingTests COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/scripts/test-package-native.py")
+        add_test(NAME RuntimeCaptureScriptTests COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/scripts/test-capture-runtime-scene.py")
+    endif()
 endif()

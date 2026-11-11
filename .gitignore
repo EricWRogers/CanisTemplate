@@ -6,6 +6,9 @@ build
 /build-port-validation
 /build-web-debug
 /build-web-release
+/Builds/
+/publish/
+/artifacts/
 /game/src/RegisterScripts.cpp
 /game/include/RegisterScripts.generated.hpp
 

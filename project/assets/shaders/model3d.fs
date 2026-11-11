@@ -1,13 +1,28 @@
 [OPENGL VERSION]
+[CANIS DIRECT LIGHTING]
+[CANIS PROBE LIGHTING]
 
 in vec3 fragmentNormal;
 in vec2 fragmentUV;
 in vec3 fragmentWorldPos;
+in vec3 fragmentBakedLighting;
+uniform bool useBakedVertexLighting;
+uniform bool disableBakedLighting;
+uniform sampler2D normalMap;
+uniform bool useNormalMap;
+uniform float normalScale;
+uniform sampler2D embeddedEmissionMap;
+uniform bool useEmbeddedEmissionMap;
+uniform vec3 embeddedEmissionFactor;
 
 uniform sampler2D albedoMap;
 uniform sampler2D specularMap;
 uniform sampler2D roughnessMap;
 uniform sampler2D metallicMap;
+uniform sampler2D emissionMap;
+uniform bool useEmissionMap;
+uniform vec4 emissionColor;
+uniform float emissionIntensity;
 uniform sampler2D directionalShadowMap;
 
 uniform bool useAlbedoMap;
@@ -20,7 +35,15 @@ uniform bool useDirectionalShadow;
 uniform vec4 albedoValue;
 uniform float specularValue;
 uniform float roughnessValue;
+uniform int roughnessChannel;
 uniform float metallicValue;
+uniform float alphaCutoff;
+uniform bool weatherSurface;
+uniform bool weatherWetnessEnabled;
+uniform float weatherWetness;
+uniform float weatherDryRoughness;
+uniform float weatherWetRoughness;
+uniform float weatherDarkening;
 
 uniform vec3 cameraPosition;
 uniform vec3 ambientLightColor;
@@ -114,27 +137,61 @@ float ComputeDirectionalShadow(vec3 n, vec3 lightDir)
 void main()
 {
     vec3 n = normalize(fragmentNormal);
+    if(useNormalMap) {
+        vec3 q1=dFdx(fragmentWorldPos),q2=dFdy(fragmentWorldPos);
+        vec2 st1=dFdx(fragmentUV),st2=dFdy(fragmentUV);
+        float determinant=st1.x*st2.y-st1.y*st2.x;
+        if(abs(determinant)>0.00000001) {
+            vec3 tangent=(q1*st2.y-q2*st1.y)/determinant;
+            vec3 bitangent=(-q1*st2.x+q2*st1.x)/determinant;
+            tangent-=n*dot(n,tangent);
+            if(dot(tangent,tangent)>0.000001) {
+                tangent=normalize(tangent);
+                float handedness=dot(cross(n,tangent),bitangent)<0.0?-1.0:1.0;
+                bitangent=normalize(cross(n,tangent))*handedness;
+                vec3 tangentNormal=texture(normalMap,fragmentUV).xyz*2.0-1.0;
+                tangentNormal.xy*=normalScale;
+                n=normalize(mat3(tangent,bitangent,n)*tangentNormal);
+            }
+        }
+    }
     vec3 viewDir = normalize(cameraPosition - fragmentWorldPos);
 
     vec4 albedoTex = useAlbedoMap ? texture(albedoMap, fragmentUV) : vec4(1.0);
     vec4 albedo = albedoValue * albedoTex;
-    if (albedo.a < 0.5)
+    if (albedo.a < alphaCutoff)
         discard;
 
     vec3 albedoLinear = SRGBToLinear(albedo.rgb);
 
     float specularTex = useSpecularMap ? texture(specularMap, fragmentUV).r : 1.0;
-    float roughnessTex = useRoughnessMap ? texture(roughnessMap, fragmentUV).r : 1.0;
+    float roughnessTex = useRoughnessMap ? texture(roughnessMap, fragmentUV)[clamp(roughnessChannel,0,3)] : 1.0;
     float metallicTex = useMetallicMap ? texture(metallicMap, fragmentUV).r : 1.0;
 
     float specular = clamp(specularValue * specularTex, 0.0, 1.0);
     float roughness = clamp(roughnessValue * roughnessTex, 0.0, 1.0);
     float metallic = clamp(metallicValue * metallicTex, 0.0, 1.0);
 
-    vec3 ambientLinear = clamp(ambientLightColor, vec3(0.0), vec3(1.0)) * max(ambientLightIntensity, 0.0);
-    vec3 litColor = albedoLinear * ambientLinear;
+    if (weatherSurface && weatherWetnessEnabled)
+    {
+        // World-space patches stay fixed as objects are batched or the camera
+        // moves. Walls dampen more gently; upward faces collect wet patches.
+        vec3 surfaceNormal = normalize(fragmentNormal);
+        float upward = smoothstep(.15, .85, surfaceNormal.y);
+        vec2 p = fragmentWorldPos.xz;
+        float wetPatch = smoothstep(-.65, .75, sin(p.x*.57+sin(p.y*.39))*cos(p.y*.61));
+        float exposure = mix(.42, .78+.22*wetPatch, upward) * smoothstep(-.60, .05, surfaceNormal.y);
+        float wet = clamp(weatherWetness, 0.0, 1.0) * exposure;
+        n = normalize(mix(n, surfaceNormal, wet * .65));
+        roughness = mix(max(roughness, weatherDryRoughness), weatherWetRoughness, wet);
+        albedoLinear *= 1.0 - weatherDarkening * wet;
+    }
 
-    if (useDirectionalLight)
+    vec3 ambientLinear = clamp(ambientLightColor, vec3(0.0), vec3(1.0)) * max(ambientLightIntensity, 0.0);
+    bool baked = useBakedVertexLighting && !disableBakedLighting;
+    vec3 litColor = albedoLinear * (baked ? max(fragmentBakedLighting, vec3(0)) : ambientLinear);
+
+    if (useDirectionalLight && CanisDirectLightVisible(directionalLightMode, baked))
     {
         vec3 lightDir = normalize(-directionalLightDirection);
         float shadow = ComputeDirectionalShadow(n, lightDir);
@@ -155,9 +212,15 @@ void main()
             attenuation = rangeFactor * rangeFactor;
         }
 
+        attenuation *= CanisLightAttenuation(i, toLight, baked);
         vec3 lightColor = pointLightColors[i] * pointLightIntensities[i];
         litColor += EvaluateLightContribution(n, viewDir, lightDir, lightColor, attenuation, roughness, specular, metallic, albedoLinear);
     }
 
-    color = vec4(LinearToSRGB(ACESFilm(litColor)), albedo.a);
+    litColor += CanisProbeLighting(fragmentWorldPos,n,viewDir,albedoLinear,roughness,
+        mix(vec3(.04 * specular),albedoLinear,metallic),1.0-metallic);
+    vec3 emissionTex = useEmissionMap ? texture(emissionMap, fragmentUV).rgb : vec3(1.0);
+    litColor += SRGBToLinear(emissionColor.rgb * emissionTex) * max(emissionIntensity, 0.0);
+    if(useEmbeddedEmissionMap && !useEmissionMap)litColor+=SRGBToLinear(texture(embeddedEmissionMap,fragmentUV).rgb)*embeddedEmissionFactor;
+    color = vec4(canisProbeCapture ? litColor : LinearToSRGB(ACESFilm(litColor)), albedo.a);
 }

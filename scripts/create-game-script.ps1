@@ -175,14 +175,13 @@ $headerLines.Add('    class App;')
 $headerLines.Add('}')
 $headerLines.Add('')
 
-$indentLevel = 0
-foreach ($namespacePart in $namespaceParts) {
-    Add-Namespace-Open -Lines $headerLines -IndentLevel $indentLevel -NamespaceName $namespacePart
-    $indentLevel += 4
+if ($namespaceParts.Count -gt 0) {
+    Add-Namespace-Open -Lines $headerLines -IndentLevel 0 -NamespaceName ([string]::Join('::', $namespaceParts))
 }
 
-$classIndent = ' ' * ($namespaceParts.Count * 4)
-$bodyIndent = ' ' * (($namespaceParts.Count + 1) * 4)
+$namespaceIndent = if ($namespaceParts.Count -gt 0) { 4 } else { 0 }
+$classIndent = ' ' * $namespaceIndent
+$bodyIndent = ' ' * ($namespaceIndent + 4)
 
 $headerLines.Add("${classIndent}class $className : public Canis::ScriptableEntity")
 $headerLines.Add("${classIndent}{")
@@ -190,6 +189,9 @@ $headerLines.Add("${classIndent}public:")
 $headerLines.Add("${bodyIndent}static constexpr const char* ScriptName = `"$scriptSymbolName`";")
 $headerLines.Add('')
 $headerLines.Add("${bodyIndent}explicit $className(Canis::Entity& _entity) : Canis::ScriptableEntity(_entity) {}")
+$headerLines.Add('')
+$headerLines.Add("${bodyIndent}// CANIS_EDITOR_EXPORT float exampleValue = 1.0f;")
+$headerLines.Add("${bodyIndent}// CANIS_EDITOR_EXPORT void OnExample();")
 $headerLines.Add('')
 $headerLines.Add("${bodyIndent}void Create() override;")
 $headerLines.Add("${bodyIndent}void Ready() override;")
@@ -200,9 +202,8 @@ $headerLines.Add('')
 $headerLines.Add("${classIndent}void Register${className}Script(Canis::App& _app);")
 $headerLines.Add("${classIndent}void UnRegister${className}Script(Canis::App& _app);")
 
-for ($index = $namespaceParts.Count - 1; $index -ge 0; $index--) {
-    $indentLevel -= 4
-    Add-Namespace-Close -Lines $headerLines -IndentLevel $indentLevel
+if ($namespaceParts.Count -gt 0) {
+    Add-Namespace-Close -Lines $headerLines -IndentLevel 0
 }
 
 $sourceLines = [System.Collections.Generic.List[string]]::new()
@@ -212,14 +213,22 @@ $sourceLines.Add('#include <Canis/App.hpp>')
 $sourceLines.Add('#include <Canis/ConfigHelper.hpp>')
 $sourceLines.Add('')
 
-$indentLevel = 0
-foreach ($namespacePart in $namespaceParts) {
-    Add-Namespace-Open -Lines $sourceLines -IndentLevel $indentLevel -NamespaceName $namespacePart
-    $indentLevel += 4
+if ($namespaceParts.Count -gt 0) {
+    Add-Namespace-Open -Lines $sourceLines -IndentLevel 0 -NamespaceName ([string]::Join('::', $namespaceParts))
 }
 
-$sourceIndent = ' ' * ($namespaceParts.Count * 4)
-$blockIndent = ' ' * (($namespaceParts.Count + 1) * 4)
+$sourceIndent = ' ' * $namespaceIndent
+$blockIndent = ' ' * ($namespaceIndent + 4)
+
+$sourceLines.Add("${sourceIndent}void ${className}::Create() {}")
+$sourceLines.Add('')
+$sourceLines.Add("${sourceIndent}void ${className}::Ready() {}")
+$sourceLines.Add('')
+$sourceLines.Add("${sourceIndent}void ${className}::Destroy() {}")
+$sourceLines.Add('')
+$sourceLines.Add("${sourceIndent}void ${className}::Update(float) {}")
+
+$sourceLines.Add('')
 
 $sourceLines.Add("${sourceIndent}namespace")
 $sourceLines.Add("${sourceIndent}{")
@@ -228,7 +237,7 @@ $sourceLines.Add("${sourceIndent}}")
 $sourceLines.Add('')
 $sourceLines.Add("${sourceIndent}void Register${className}Script(Canis::App& _app)")
 $sourceLines.Add("${sourceIndent}{")
-$sourceLines.Add("${blockIndent}// REGISTER_PROPERTY(scriptConf, $scriptSymbolName, exampleProperty);")
+$sourceLines.Add("${blockIndent}// Mark editor fields and Signal actions with CANIS_EDITOR_EXPORT in the header.")
 $sourceLines.Add('')
 $sourceLines.Add("${blockIndent}$configMacro")
 $sourceLines.Add('')
@@ -239,17 +248,9 @@ $sourceLines.Add("${sourceIndent}}")
 $sourceLines.Add('')
 $sourceLines.Add("${sourceIndent}DEFAULT_UNREGISTER_SCRIPT(scriptConf, $className)")
 $sourceLines.Add('')
-$sourceLines.Add("${sourceIndent}void ${className}::Create() {}")
-$sourceLines.Add('')
-$sourceLines.Add("${sourceIndent}void ${className}::Ready() {}")
-$sourceLines.Add('')
-$sourceLines.Add("${sourceIndent}void ${className}::Destroy() {}")
-$sourceLines.Add('')
-$sourceLines.Add("${sourceIndent}void ${className}::Update(float) {}")
 
-for ($index = $namespaceParts.Count - 1; $index -ge 0; $index--) {
-    $indentLevel -= 4
-    Add-Namespace-Close -Lines $sourceLines -IndentLevel $indentLevel
+if ($namespaceParts.Count -gt 0) {
+    Add-Namespace-Close -Lines $sourceLines -IndentLevel 0
 }
 
 Write-LinesToFile -Path $headerPath -Lines $headerLines

@@ -2,6 +2,10 @@
 
 Starter repository for a new Canis game.
 
+Template release: **super-alpha-0012**, using Canis
+`73c4824c4968a43e5d216b49932debfb8154fb37` (the engine revision integrated by
+MatrixMechanic). See [release notes](docs/releases/super-alpha-0012.md).
+
 This template includes the full build shape expected by Canis:
 
 - `canis/` as the engine submodule
@@ -57,6 +61,32 @@ JOBS=24 ./scripts/package-native.sh
 ```
 
 The relocatable package is written to `build-native-release/package`.
+Settings are copied explicitly even when gameplay code does not relink.
+
+## Release build dialog and CLI
+
+The editor's Release dialog uses `scripts/build-release.py`. For the native C++
+starter, the equivalent CLI is:
+
+```bash
+python3 scripts/build-release.py --platform desktop \
+  --scene assets/scenes/default.scene --output Builds/Desktop \
+  --no-csharp --no-steam-audio --jobs 8
+```
+
+Choose a new or empty output folder. Release builds use a separate compiler cache,
+stage saved project settings and assets, and create a `play.sh`/`play.cmd` launcher
+and `release.json`. The CLI defaults C# and Steam Audio **on**; disable them as
+above unless the project needs those optional dependencies. Supported targets are
+`desktop`, `web`, and PC-connected `desktop-vr`; standalone Quest/Android is not
+implemented. Web needs Emscripten, managed web needs the .NET wasm-tools workload,
+and desktop VR needs an OpenXR runtime. This release tool supports Linux/Windows
+hosts; other platforms have not been validated.
+
+CMake accepts `CANIS_PROJECT_CONFIG`, `CANIS_BUILD_ASSETS_DIRECTORY`, and
+`CANIS_BUILD_SETTINGS_DIRECTORY` overrides for isolated release staging. Native
+code, generated tags, and input schemas still belong to this source repository;
+`--project` is not a mechanism for building another game's native code.
 
 ## Web build
 
@@ -81,6 +111,13 @@ expansion.
 ```
 
 The default project opens `project/assets/scenes/default.scene`, which contains a camera, light, and cube using the generic default assets.
+
+Mark editable C++ fields and Signal actions with `CANIS_EDITOR_EXPORT` in the
+script header. Native builds run `CanisScriptExports` to synchronize registration
+code in matching `.cpp` files, including changes made outside the editor. These
+are intentional edits to authored sources; review them before committing. Build
+natively once after export changes before a web-only cross-build. Newly generated
+scripts use combined `namespace A::B` syntax supported by the synchronizer.
 
 ## Input actions and entity values
 

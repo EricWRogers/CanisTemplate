@@ -147,24 +147,29 @@ write_namespace_close() {
 }
 
 write_namespaces_open() {
-    local indent_level=0
-    local namespace_name
-
-    for namespace_name in "${namespace_parts[@]}"; do
-        write_namespace_open "${indent_level}" "${namespace_name}"
-        indent_level=$((indent_level + 4))
+    local namespace_name=""
+    local part
+    for part in "${namespace_parts[@]}"; do
+        if [[ -n "${namespace_name}" ]]; then
+            namespace_name+="::"
+        fi
+        namespace_name+="${part}"
     done
+    if [[ -n "${namespace_name}" ]]; then
+        write_namespace_open 0 "${namespace_name}"
+    fi
 }
 
 write_namespaces_close() {
-    local indent_level=$((${#namespace_parts[@]} * 4))
-    local index
-
-    for ((index=${#namespace_parts[@]} - 1; index>=0; --index)); do
-        indent_level=$((indent_level - 4))
-        write_namespace_close "${indent_level}"
-    done
+    if ((${#namespace_parts[@]} > 0)); then
+        write_namespace_close 0
+    fi
 }
+
+namespace_indent=0
+if ((${#namespace_parts[@]} > 0)); then
+    namespace_indent=4
+fi
 
 config_macro="DEFAULT_CONFIG(scriptConf, ${script_symbol_name});"
 if ((${#required_components[@]} > 0)); then
@@ -190,7 +195,7 @@ fi
         printf '\n'
     fi
 
-    class_indent=$((${#namespace_parts[@]} * 4))
+    class_indent=${namespace_indent}
     access_indent="${class_indent}"
     body_indent=$((class_indent + 4))
 
@@ -204,6 +209,10 @@ fi
     printf 'static constexpr const char* ScriptName = "%s";\n\n' "${script_symbol_name}"
     print_indent "${body_indent}"
     printf 'explicit %s(Canis::Entity& _entity) : Canis::ScriptableEntity(_entity) {}\n\n' "${class_name}"
+    print_indent "${body_indent}"
+    printf '// CANIS_EDITOR_EXPORT float exampleValue = 1.0f;\n'
+    print_indent "${body_indent}"
+    printf '// CANIS_EDITOR_EXPORT void OnExample();\n\n'
     print_indent "${body_indent}"
     printf 'void Create() override;\n'
     print_indent "${body_indent}"
@@ -233,8 +242,18 @@ fi
         write_namespaces_open
     fi
 
-    source_indent=$((${#namespace_parts[@]} * 4))
+    source_indent=${namespace_indent}
     block_indent=$((source_indent + 4))
+
+    print_indent "${source_indent}"
+    printf 'void %s::Create() {}\n\n' "${class_name}"
+    print_indent "${source_indent}"
+    printf 'void %s::Ready() {}\n\n' "${class_name}"
+    print_indent "${source_indent}"
+    printf 'void %s::Destroy() {}\n\n' "${class_name}"
+    print_indent "${source_indent}"
+    printf 'void %s::Update(float) {}\n\n' "${class_name}"
+
 
     print_indent "${source_indent}"
     printf 'namespace\n'
@@ -250,7 +269,7 @@ fi
     print_indent "${source_indent}"
     printf '{\n'
     print_indent "${block_indent}"
-    printf '// REGISTER_PROPERTY(scriptConf, %s, exampleProperty);\n\n' "${script_symbol_name}"
+    printf '// Mark editor fields and Signal actions with CANIS_EDITOR_EXPORT in the header.\n\n'
     print_indent "${block_indent}"
     printf '%s\n\n' "${config_macro}"
     print_indent "${block_indent}"
@@ -263,14 +282,6 @@ fi
     print_indent "${source_indent}"
     printf 'DEFAULT_UNREGISTER_SCRIPT(scriptConf, %s)\n\n' "${class_name}"
 
-    print_indent "${source_indent}"
-    printf 'void %s::Create() {}\n\n' "${class_name}"
-    print_indent "${source_indent}"
-    printf 'void %s::Ready() {}\n\n' "${class_name}"
-    print_indent "${source_indent}"
-    printf 'void %s::Destroy() {}\n\n' "${class_name}"
-    print_indent "${source_indent}"
-    printf 'void %s::Update(float) {}\n' "${class_name}"
 
     if ((${#namespace_parts[@]} > 0)); then
         write_namespaces_close
