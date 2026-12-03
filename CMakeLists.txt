@@ -28,6 +28,7 @@ if(CANIS_EXECUTABLE_NAME STREQUAL "" OR NOT CANIS_EXECUTABLE_NAME MATCHES "^[A-Z
     "project_settings/project.canis executableName must contain only letters, numbers, _, ., +, or -")
 endif()
 project(${CANIS_EXECUTABLE_NAME})
+option(BUILD_TESTING "Build engine and generator tests" OFF)
 include(CTest)
 set(ASSETS_DIR_NAME assets)
 set(PROJECT_SETTINGS_DIR_NAME project_settings)
@@ -85,7 +86,7 @@ else()
     message(STATUS "ccache not found")
 endif()
 
-if (CMAKE_C_COMPILER_ID MATCHES "Clang|GNU")
+if (NOT APPLE AND NOT WIN32 AND CMAKE_C_COMPILER_ID MATCHES "Clang|GNU")
   find_program(MOLD_LINKER mold)
   find_program(LLD_LINKER  ld.lld)
 
@@ -171,6 +172,12 @@ add_subdirectory(external/yaml-cpp)
 add_subdirectory(external/glm)
 
 # Jolt Physics
+if(APPLE)
+  # Keep Intel macOS packages compatible with the Catalina-era CPU baseline.
+  foreach(feature AVX AVX2 AVX512 LZCNT TZCNT F16C FMADD)
+    set(USE_${feature} OFF CACHE BOOL "" FORCE)
+  endforeach()
+endif()
 set(ENABLE_ALL_WARNINGS OFF CACHE BOOL "" FORCE)
 set(OVERRIDE_CXX_FLAGS OFF CACHE BOOL "" FORCE)
 set(INTERPROCEDURAL_OPTIMIZATION OFF CACHE BOOL "" FORCE)
@@ -237,17 +244,38 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 add_subdirectory(canis)
 add_subdirectory(game)
 
+if(MINGW)
+  get_filename_component(CANIS_COMPILER_DIRECTORY "${CMAKE_CXX_COMPILER}" DIRECTORY)
+  foreach(runtime libgcc_s_seh-1.dll libstdc++-6.dll libwinpthread-1.dll)
+    execute_process(COMMAND "${CMAKE_CXX_COMPILER}" "-print-file-name=${runtime}"
+      OUTPUT_VARIABLE runtime_path OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
+    if(NOT IS_ABSOLUTE "${runtime_path}")
+      set(runtime_path "${CANIS_COMPILER_DIRECTORY}/${runtime}")
+    endif()
+    if(NOT EXISTS "${runtime_path}")
+      message(FATAL_ERROR "Cannot locate MinGW runtime ${runtime} using ${CMAKE_CXX_COMPILER}")
+    endif()
+    list(APPEND CANIS_MINGW_RUNTIME_DLLS "${runtime_path}")
+  endforeach()
+  add_custom_target(CanisMinGWRuntime ALL COMMAND ${CMAKE_COMMAND} -E copy_if_different
+    ${CANIS_MINGW_RUNTIME_DLLS} "$<TARGET_FILE_DIR:${PROJECT_NAME}>" VERBATIM)
+  add_dependencies(${PROJECT_NAME} CanisMinGWRuntime)
+endif()
+
 if(NOT CANIS_PLATFORM_WEB)
   # The desktop runtime loads GameCode dynamically, so linking alone does not
   # ensure that building the executable also builds its gameplay scripts.
   add_dependencies(${PROJECT_NAME} GameCode)
 
-  # Keep staged desktop packages relocatable: the executable, engine, and game
-  # module live beside one another and resolve libraries relative to $ORIGIN.
+  # Keep the desktop executable and its libraries relocatable.
+  set(CANIS_LIBRARY_ORIGIN "$ORIGIN")
+  if(APPLE)
+    set(CANIS_LIBRARY_ORIGIN "@loader_path;@loader_path/../Frameworks")
+  endif()
   set_target_properties(${PROJECT_NAME} CanisEngine GameCode PROPERTIES
-    BUILD_RPATH "$ORIGIN"
+    BUILD_RPATH "${CANIS_LIBRARY_ORIGIN}"
     BUILD_RPATH_USE_ORIGIN TRUE
-    INSTALL_RPATH "$ORIGIN"
+    INSTALL_RPATH "${CANIS_LIBRARY_ORIGIN}"
     BUILD_WITH_INSTALL_RPATH TRUE)
 endif()
 

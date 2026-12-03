@@ -1,37 +1,23 @@
 Environment:
-  ClearColor:
-    - 0.12
-    - 0.14
-    - 0.17
-    - 1
-  AmbientLight:
-    - 0.24
-    - 0.26
-    - 0.32
-    - 1
+  ClearColor: [0.12, 0.14, 0.17, 1]
+  AmbientLight: [0.24, 0.26, 0.32, 1]
   AmbientLightIntensity: 1
+  ShowColliders: false
   PostProcessAsset:
-    path: assets/defaults/postprocess/default.postprocess
+    uuid: 15855395051586978147
 Entities:
   - Entity: 1000000000000000001
     Name: Camera
     Tag: MainCamera
+    Active: true
     Canis::Transform:
       active: true
-      position:
-        - 0
-        - 6
-        - 14
-      rotation:
-        - -0.38
-        - 0
-        - 0
-      scale:
-        - 1
-        - 1
-        - 1
+      position: [0, 6, 14]
+      rotation: [-0.37999994, 0, 0]
+      scale: [1, 1, 1]
       parent: 0
-      children: []
+      children:
+        []
     Canis::Camera:
       primary: true
       fovDegrees: 60
@@ -40,50 +26,49 @@ Entities:
   - Entity: 1000000000000000002
     Name: Directional Light
     Tag: ""
+    Active: true
     Canis::DirectionalLight:
       enabled: true
-      color:
-        - 1
-        - 1
-        - 1
-        - 1
+      color: [1, 1, 1, 1]
       intensity: 1
-      direction:
-        - -0.4
-        - -1
-        - -0.25
+      direction: [-0.4, -1, -0.25]
   - Entity: 1000000000000000003
     Name: Cube
     Tag: ""
+    Active: true
     Canis::Transform:
       active: true
-      position:
-        - 0
-        - 0
-        - 0
-      rotation:
-        - 0
-        - 0
-        - 0
-      scale:
-        - 1
-        - 1
-        - 1
+      position: [0, 0, 0]
+      rotation: [0, 0, 0]
+      scale: [1, 1, 1]
       parent: 0
-      children: []
+      children:
+        - 7115650295144664045
     Canis::Material:
-      color:
-        - 1
-        - 1
-        - 1
-        - 1
+      color: [1, 1, 1, 1]
       MaterialAsset:
-        path: assets/defaults/materials/default.material
+        uuid: 17490362529814420531
     Canis::Model:
-      color:
-        - 1
-        - 1
-        - 1
-        - 1
+      color: [1, 1, 1, 1]
       ModelAsset:
-        path: assets/defaults/models/cube.glb
+        uuid: 17154083321347000101
+  - Entity: 7115650295144664045
+    Name: Cube 2
+    Tag: ""
+    Active: true
+    Canis::Transform:
+      active: true
+      position: [1.2619325, 0, 0]
+      rotation: [0, -0, 0]
+      scale: [1, 1, 1]
+      parent: 1000000000000000003
+      children:
+        []
+    Canis::Material:
+      color: [1, 1, 1, 1]
+      MaterialAsset:
+        uuid: 17490362529814420531
+    Canis::Model:
+      color: [1, 1, 1, 1]
+      ModelAsset:
+        uuid: 17154083321347000101

@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="canis/managed/Canis.Core/Canis.Core.csproj" />
+  <Project Path="project/Canis.Game.csproj" />
+</Solution>

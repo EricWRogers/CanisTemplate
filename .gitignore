@@ -13,6 +13,7 @@ build
 /game/include/RegisterScripts.generated.hpp
 
 project/*
+!project/Canis.Game.csproj
 !project/assets/
 !project/assets/**
 !project/project_settings/
@@ -22,7 +23,8 @@ project/*
 !project/web/persistence.js
 
 .idea
-.vscode
+/.vscode/*
+!/.vscode/settings.json
 *.zip
 *.user
 *.log

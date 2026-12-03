@@ -54,12 +54,11 @@ uniform vec3 directionalLightColor;
 uniform float directionalLightIntensity;
 uniform mat4 directionalLightSpaceMatrix;
 
-const int MAX_POINT_LIGHTS = 8;
 uniform int pointLightCount;
-uniform vec3 pointLightPositions[MAX_POINT_LIGHTS];
-uniform vec3 pointLightColors[MAX_POINT_LIGHTS];
-uniform float pointLightIntensities[MAX_POINT_LIGHTS];
-uniform float pointLightRanges[MAX_POINT_LIGHTS];
+uniform vec3 pointLightPositions[CANIS_MAX_POINT_LIGHTS];
+uniform vec3 pointLightColors[CANIS_MAX_POINT_LIGHTS];
+uniform float pointLightIntensities[CANIS_MAX_POINT_LIGHTS];
+uniform float pointLightRanges[CANIS_MAX_POINT_LIGHTS];
 
 out vec4 color;
 
@@ -199,7 +198,7 @@ void main()
         litColor += lightContribution * (1.0 - (shadow * 0.95));
     }
 
-    for (int i = 0; i < pointLightCount && i < MAX_POINT_LIGHTS; ++i)
+    for (int i = 0; i < pointLightCount && i < CANIS_MAX_POINT_LIGHTS; ++i)
     {
         vec3 toLight = pointLightPositions[i] - fragmentWorldPos;
         float distanceToLight = length(toLight);
@@ -212,6 +211,7 @@ void main()
             attenuation = rangeFactor * rangeFactor;
         }
 
+        if (attenuation <= 0.0) continue;
         attenuation *= CanisLightAttenuation(i, toLight, baked);
         vec3 lightColor = pointLightColors[i] * pointLightIntensities[i];
         litColor += EvaluateLightContribution(n, viewDir, lightDir, lightColor, attenuation, roughness, specular, metallic, albedoLinear);

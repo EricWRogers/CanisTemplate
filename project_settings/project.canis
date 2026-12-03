@@ -1,4 +1,6 @@
 gameName: Canis Game
+gameVersion: 0.0.0
+assetVersion: 0.0.0
 executableName: c-engine
 useFrameLimit: false
 frameLimit: 120

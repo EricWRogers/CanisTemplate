@@ -2,9 +2,9 @@
 
 Starter repository for a new Canis game.
 
-Template release: **super-alpha-0012**, using Canis
-`73c4824c4968a43e5d216b49932debfb8154fb37` (the engine revision integrated by
-MatrixMechanic). See [release notes](docs/releases/super-alpha-0012.md).
+Template release: **super-alpha-0013**, using Canis
+`4b158782f4faa0a3954faeb503010f2c00e84608` from `develop`.
+See the [release notes](docs/releases/super-alpha-0013.md).
 
 This template includes the full build shape expected by Canis:
 
@@ -28,12 +28,15 @@ Project identity lives in `project_settings/project.canis`:
 
 ```yaml
 gameName: Canis Game
+gameVersion: 0.0.0
+assetVersion: 0.0.0
 executableName: c-engine
 ```
 
 `gameName` is the human-facing window title. `executableName` must not contain
 spaces and is read by root CMake to name the executable target and output file.
-Reconfigure CMake after changing `executableName`.
+Reconfigure CMake after changing `executableName`. The release manifest records
+`gameVersion` and `assetVersion`, and Steam release archives use `gameVersion`.
 
 ## Run
 
@@ -65,28 +68,27 @@ Settings are copied explicitly even when gameplay code does not relink.
 
 ## Release build dialog and CLI
 
-The editor's Release dialog uses `scripts/build-release.py`. For the native C++
-starter, the equivalent CLI is:
+The editor's **Release** dialog uses `scripts/build-release.cmake` and requires
+CMake 3.25 or later. To package the native C++ starter from the command line:
 
 ```bash
-python3 scripts/build-release.py --platform desktop \
-  --scene assets/scenes/default.scene --output Builds/Desktop \
-  --no-csharp --no-steam-audio --jobs 8
+cmake -DPLATFORM=desktop -DSCENE=assets/scenes/default.scene \
+  -DOUTPUT=Builds/Desktop -DCSHARP=OFF -DSTEAM_AUDIO=OFF \
+  -DJOBS=8 -P scripts/build-release.cmake
 ```
 
-Choose a new or empty output folder. Release builds use a separate compiler cache,
-stage saved project settings and assets, and create a `play.sh`/`play.cmd` launcher
-and `release.json`. The CLI defaults C# and Steam Audio **on**; disable them as
-above unless the project needs those optional dependencies. Supported targets are
-`desktop`, `web`, and PC-connected `desktop-vr`; standalone Quest/Android is not
-implemented. Web needs Emscripten, managed web needs the .NET wasm-tools workload,
-and desktop VR needs an OpenXR runtime. This release tool supports Linux/Windows
-hosts; other platforms have not been validated.
+Use an empty folder or a folder containing an existing Canis release. A
+successful rebuild replaces the previous release contents. The tool also
+supports `web`, PC-connected `desktop-vr`, and `steam`. Web requires Emscripten,
+and managed web also requires the .NET wasm-tools workload. Desktop VR requires
+OpenXR. Steam releases produce a versioned ZIP and use Valve's Sniper SDK
+container on Linux. Intel macOS 10.15 desktop releases require C# and OpenXR
+disabled.
 
 CMake accepts `CANIS_PROJECT_CONFIG`, `CANIS_BUILD_ASSETS_DIRECTORY`, and
-`CANIS_BUILD_SETTINGS_DIRECTORY` overrides for isolated release staging. Native
-code, generated tags, and input schemas still belong to this source repository;
-`--project` is not a mechanism for building another game's native code.
+`CANIS_BUILD_SETTINGS_DIRECTORY` overrides for isolated release staging.
+Use `-DPROJECT=/path/to/project` to package that project's assets and settings
+with the native code, tags, and input schema from this source checkout.
 
 ## Web build
 
@@ -104,13 +106,22 @@ Scene** now refreshes outer prefabs before recursively rebuilding nested prefab
 instances, so nested UI and model prefabs are not overwritten by a stale parent
 expansion.
 
+## C# scripts in VS Code
+
+Install the .NET 10 SDK and the Microsoft C# extension, then open this repository
+folder in VS Code. The workspace loads [CanisTemplate.slnx](CanisTemplate.slnx).
+C# files added under `project/assets/` can navigate directly to the Canis.Core
+source. To run them in Canis, configure with `-DCANIS_ENABLE_CSHARP=ON` and
+rebuild. Enable C# in the Release dialog or pass `-DCSHARP=ON` when packaging a
+project with C# scripts.
+
 ## Create A Script
 
 ```bash
 ./scripts/create-game-script.sh Gameplay/MyScript
 ```
 
-The default project opens `project/assets/scenes/default.scene`, which contains a camera, light, and cube using the generic default assets.
+The default project opens `project/assets/scenes/default.scene`, which contains a camera, light, and cube models using the generic default assets.
 
 Mark editable C++ fields and Signal actions with `CANIS_EDITOR_EXPORT` in the
 script header. Native builds run `CanisScriptExports` to synchronize registration
@@ -136,4 +147,17 @@ Steam Input is optional and disabled by default. Native builds can enable it wit
 
 Project tags generate `Tags.generated.hpp` with stable numeric IDs. Add uppercase-leading tag names in Project Settings, then rebuild. Include `Canis/Components.hpp` when using built-in components. Store entity references as `Canis::Entity` values and check validity before access; their owning scene must still exist. Multiple different scripts live in an optional `ScriptComponent`, managed through Entity's script methods. See [entity API](docs/entities.md).
 
-Run the engine and generator checks with `ctest --test-dir build --output-on-failure`. Native GCC/Clang builds can enable AddressSanitizer and UndefinedBehaviorSanitizer with `-DCANIS_ENABLE_SANITIZERS=ON`.
+Tests are disabled by default to keep normal builds focused on the game and engine.
+To build and run the engine and generator checks explicitly:
+
+```bash
+cmake --preset debug -DBUILD_TESTING=ON
+cmake --build --preset debug -j24
+ctest --test-dir build-debug --output-on-failure
+```
+
+To disable tests again, run `cmake --preset debug -DBUILD_TESTING=OFF`.
+Existing build directories retain their cached setting; for a build configured
+without presets, use `cmake -S . -B build -DBUILD_TESTING=OFF`.
+
+Native GCC/Clang builds can enable AddressSanitizer and UndefinedBehaviorSanitizer with `-DCANIS_ENABLE_SANITIZERS=ON`.

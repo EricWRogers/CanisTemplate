@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="assets/**/*.cs" Exclude="assets/**/Editor/**;assets/**/bin/**;assets/**/obj/**" />
+    <ProjectReference Include="../canis/managed/Canis.Core/Canis.Core.csproj" />
+  </ItemGroup>
+</Project>
