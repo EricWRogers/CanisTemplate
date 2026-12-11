@@ -18,7 +18,5 @@ launchScene: 1000000000000000000
 launchExecutablePath: ""
 launchWorkingDirectory: ""
 launchArguments: ""
-editorWindowWidth: 1920
-editorWindowHeight: 1148
 targetGameWidth: 1280
 targetGameHeight: 720

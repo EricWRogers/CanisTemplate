@@ -2,8 +2,8 @@
 
 Starter repository for a new Canis game.
 
-Template release: **super-alpha-0013**, using Canis
-`4b158782f4faa0a3954faeb503010f2c00e84608` from `develop`.
+The latest tagged template release is **super-alpha-0013**.
+This checkout uses Canis revision `34722a6`.
 See the [release notes](docs/releases/super-alpha-0013.md).
 
 This template includes the full build shape expected by Canis:
@@ -19,7 +19,6 @@ This template includes the full build shape expected by Canis:
 
 ```bash
 git submodule update --init --recursive
-python3 -m pip install -r game/tools/requirements-input.txt
 cmake --preset debug
 cmake --build --preset debug -j24
 ```
@@ -35,7 +34,7 @@ executableName: c-engine
 
 `gameName` is the human-facing window title. `executableName` must not contain
 spaces and is read by root CMake to name the executable target and output file.
-Reconfigure CMake after changing `executableName`. The release manifest records
+CMake reconfigures on the next build after changing `executableName`. The release manifest records
 `gameVersion` and `assetVersion`, and Steam release archives use `gameVersion`.
 
 ## Run
@@ -134,6 +133,8 @@ scripts use combined `namespace A::B` syntax supported by the synchronizer.
 
 The Input Actions editor edits `project_settings/input.canis`. Rebuild after changing action names or IDs to regenerate `InputActions.generated.hpp`. Gameplay starts enabled; enable the UI map when opening menus. Default glyph sheets cover English keyboards, Xbox, PlayStation, Switch, and Steam controllers.
 
+The build compiles the input generator from `game/tools/input_codegen/` with a C++20 compiler and the vendored yaml-cpp library. Use decimal integers for input IDs. Cross-builds require a host C++20 compiler. If CMake does not detect the cross-build, set `CANIS_INPUT_CODEGEN_HOST_BUILD=ON`. Set `CANIS_INPUT_CODEGEN_HOST_CXX` to select the host compiler.
+
 ```cpp
 #include <InputActions.generated.hpp>
 #include <Canis/InputManager.hpp>
@@ -147,7 +148,7 @@ Steam Input is optional and disabled by default. Native builds can enable it wit
 
 Project tags generate `Tags.generated.hpp` with stable numeric IDs. Add uppercase-leading tag names in Project Settings, then rebuild. Include `Canis/Components.hpp` when using built-in components. Store entity references as `Canis::Entity` values and check validity before access; their owning scene must still exist. Multiple different scripts live in an optional `ScriptComponent`, managed through Entity's script methods. See [entity API](docs/entities.md).
 
-Tests are disabled by default to keep normal builds focused on the game and engine.
+Tests are disabled by default to keep normal builds focused on the game and engine. The packaging and tag generation tests require Python 3.
 To build and run the engine and generator checks explicitly:
 
 ```bash

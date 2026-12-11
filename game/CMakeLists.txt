@@ -102,6 +102,7 @@ if(NOT CANIS_PLATFORM_WEB)
 endif()
 
 if(BUILD_TESTING AND NOT CANIS_PLATFORM_WEB)
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
     add_test(NAME TagGenerationTests COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_tag_generation.py")
     add_test(NAME ReleasePackagingTests COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/scripts/test-release-build.py")
     add_test(NAME ReleaseValidationTests COMMAND "${CMAKE_COMMAND}" -P "${PROJECT_SOURCE_DIR}/scripts/release/ValidationTests.cmake")

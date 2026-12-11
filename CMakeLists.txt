@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.20)
+cmake_minimum_required(VERSION 3.21)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
@@ -7,6 +7,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # filesystem-safe CMake target name.
 set(CANIS_PROJECT_CONFIG "${CMAKE_CURRENT_SOURCE_DIR}/project_settings/project.canis" CACHE FILEPATH
   "Project settings used for this build (release builds use a staged copy)")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CANIS_PROJECT_CONFIG}")
 set(CANIS_BUILD_ASSETS_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/project/assets" CACHE PATH
   "Assets to embed in web builds")
 set(CANIS_BUILD_SETTINGS_DIRECTORY "" CACHE PATH
