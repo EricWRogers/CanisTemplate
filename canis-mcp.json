@@ -1,0 +1,9 @@
+{
+  "artifacts": "build/mcp-runs",
+  "executable": "c-engine",
+  "readers": {},
+  "runtime": "project",
+  "scenes": {
+    "scenes/default": "assets/scenes/default.scene"
+  }
+}

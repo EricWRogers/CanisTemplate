@@ -67,6 +67,18 @@ endif()
 
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CANIS_RUNTIME_OUTPUT_DIRECTORY}")
 
+# Only builds of the local project should update the checked-in launch profile.
+if(NOT CANIS_PLATFORM_WEB AND
+   CANIS_PROJECT_CONFIG STREQUAL "${CMAKE_SOURCE_DIR}/project_settings/project.canis" AND
+   CANIS_RUNTIME_OUTPUT_DIRECTORY STREQUAL "${CMAKE_SOURCE_DIR}/project")
+  include(cmake/SyncMcpProfile.cmake)
+  if(BUILD_TESTING)
+    add_test(NAME McpProfileSync COMMAND "${CMAKE_COMMAND}" -P
+      "${CMAKE_SOURCE_DIR}/cmake/TestMcpProfile.cmake")
+  endif()
+  canis_sync_mcp_profile("${CMAKE_SOURCE_DIR}/canis-mcp.json" "${CANIS_EXECUTABLE_NAME}")
+endif()
+
 if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
   add_compile_options(-fno-gnu-unique)
 endif()

@@ -2,9 +2,9 @@
 
 Starter repository for a new Canis game.
 
-The latest tagged template release is **super-alpha-0013**.
+The latest tagged template release is **super-alpha-0014**.
 The `canis` submodule pins the engine revision for this checkout.
-See the [release notes](docs/releases/super-alpha-0013.md).
+See the [release notes](docs/releases/super-alpha-0014.md).
 
 This template includes the full build shape expected by Canis:
 
@@ -36,20 +36,23 @@ cache usage. Total process memory can exceed 4096 MB. Run
 
 ### Optional local MCP server
 
-From the repository root, build the desktop editor and create a profile once.
+The [starter profile](canis-mcp.json) allows the default scene and starts with
+an empty list of component readers. Build the desktop editor and verify the
+profile from the repository root.
 
 ```sh
 cmake --preset mcp -G Ninja
 cmake --build --preset mcp --parallel 2
-uv run --locked --project canis/tools/canis-mcp canis-mcp init
 uv run --locked --project canis/tools/canis-mcp canis-mcp --profile canis-mcp.json --check
 ```
 
-Review the generated scene list before connecting a client. Use
-`scenes/default` for the starter scene. On Linux, launch the MCP server
+Use `scenes/default` for the starter scene. On Linux, launch the MCP server
 with access to the graphical session. When using Xvfb, pass `DISPLAY`
-and `XAUTHORITY` through the client to the server. After renaming
-the executable or adding scenes, update the profile. To inspect a live editor,
+and `XAUTHORITY` through the client to the server.
+
+Desktop builds using the default project paths
+sync the profile's executable with `executableName` during CMake configuration.
+Add allowed scenes to `scenes` by hand. To inspect a live editor,
 launch the built game with `--editor` from `project/` and choose **Windows →
 Enable local MCP**. See [Canis MCP](canis/tools/canis-mcp/README.md) for
 client configuration, access controls and standalone installation.
