@@ -17,6 +17,8 @@ project/*
 !project/assets/
 !project/assets/**
 !project/project_settings/
+project/project_settings/*
+!project/project_settings/editor.conf
 !project/project_settings/project.canis
 !project/web/
 !project/web/shell.html
@@ -37,3 +39,4 @@ __cmake_systeminformation
 *vgcore.*
 
 .codex
+/canis-mcp.json

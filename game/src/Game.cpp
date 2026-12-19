@@ -11,8 +11,7 @@
 
 extern "C"
 {
-    void* GameInit(void* _app)
-    {
+    void* GameInit(void* _app) {
         Canis::App& app = *static_cast<Canis::App*>(_app);
         RegisterGeneratedScripts(app);
         auto& input = app.scene.GetInputManager();
@@ -29,8 +28,7 @@ extern "C"
         return new GameData{};
     }
 
-    void GameUpdate(void* _app, float _deltaTime, void* _data)
-    {
+    void GameUpdate(void* _app, float _deltaTime, void* _data) {
         (void)_app;
         (void)_deltaTime;
 
@@ -38,8 +36,7 @@ extern "C"
         gameData.frameCount++;
     }
 
-    void GameShutdown(void* _app, void* _data)
-    {
+    void GameShutdown(void* _app, void* _data) {
         Canis::App& app = *static_cast<Canis::App*>(_app);
         app.scene.GetInputManager().Actions().UnregisterSchema();
         UnRegisterGeneratedScripts(app);

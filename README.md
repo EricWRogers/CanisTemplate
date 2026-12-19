@@ -3,7 +3,7 @@
 Starter repository for a new Canis game.
 
 The latest tagged template release is **super-alpha-0013**.
-This checkout uses Canis revision `34722a6`.
+The `canis` submodule pins the engine revision for this checkout.
 See the [release notes](docs/releases/super-alpha-0013.md).
 
 This template includes the full build shape expected by Canis:
@@ -15,13 +15,46 @@ This template includes the full build shape expected by Canis:
 - `project_settings/` as the source project settings copied into `project/` by the build
 - `cmake/`, `scripts/`, `.gitmodules`, and root `CMakeLists.txt`
 
+Follow [the script conventions](CONVENTIONS.md) when adding C++ or C# gameplay code.
+
 ## Build
 
 ```bash
 git submodule update --init --recursive
 cmake --preset debug
-cmake --build --preset debug -j24
+cmake --build --preset debug --parallel 2
 ```
+
+VS Code limits C++ browsing to game and engine sources and excludes build
+trees, virtual environments and vendored libraries. The 4096 MB IntelliSense
+limit applies to each process. For lower concurrency across all workspaces,
+set `C_Cpp.maxConcurrentThreads` to `2` and `C_Cpp.maxMemory` to `4096`
+in VS Code **User Settings**. These machine settings guide scheduling and
+cache usage. Total process memory can exceed 4096 MB. Run
+`cmake --preset release -G Ninja` once in a new checkout to generate
+`build-release/compile_commands.json` for IntelliSense.
+
+### Optional local MCP server
+
+From the repository root, build the desktop editor and create a profile once.
+
+```sh
+cmake --preset mcp -G Ninja
+cmake --build --preset mcp --parallel 2
+uv run --locked --project canis/tools/canis-mcp canis-mcp init
+uv run --locked --project canis/tools/canis-mcp canis-mcp --profile canis-mcp.json --check
+```
+
+Review the generated scene list before connecting a client. Use
+`scenes/default` for the starter scene. On Linux, launch the MCP server
+with access to the graphical session. When using Xvfb, pass `DISPLAY`
+and `XAUTHORITY` through the client to the server. After renaming
+the executable or adding scenes, update the profile. To inspect a live editor,
+launch the built game with `--editor` from `project/` and choose **Windows →
+Enable local MCP**. See [Canis MCP](canis/tools/canis-mcp/README.md) for
+client configuration, access controls and standalone installation.
+
+### Project settings
 
 Project identity lives in `project_settings/project.canis`:
 
@@ -153,7 +186,7 @@ To build and run the engine and generator checks explicitly:
 
 ```bash
 cmake --preset debug -DBUILD_TESTING=ON
-cmake --build --preset debug -j24
+cmake --build --preset debug --parallel 2
 ctest --test-dir build-debug --output-on-failure
 ```
 

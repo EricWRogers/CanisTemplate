@@ -268,6 +268,16 @@ if(NOT CANIS_PLATFORM_WEB)
   # ensure that building the executable also builds its gameplay scripts.
   add_dependencies(${PROJECT_NAME} GameCode)
 
+  if(WIN32 AND CANIS_ENABLE_MCP)
+    # App.cpp looks for libGameCode.dll with either compiler.
+    set_target_properties(GameCode PROPERTIES PREFIX "lib")
+    if(MSVC)
+      set_target_properties(CanisEngine GameCode PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
+      target_compile_options(CanisEngine PUBLIC /bigobj /utf-8)
+      target_compile_definitions(CanisEngine PUBLIC NOMINMAX)
+    endif()
+  endif()
+
   # Keep the desktop executable and its libraries relocatable.
   set(CANIS_LIBRARY_ORIGIN "$ORIGIN")
   if(APPLE)
