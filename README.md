@@ -2,9 +2,9 @@
 
 Starter repository for a new Canis game.
 
-The latest tagged template release is **super-alpha-0015**.
+The latest tagged template release is **super-alpha-0016**.
 The `canis` submodule pins the engine revision for this checkout.
-See the [release notes](docs/releases/super-alpha-0015.md).
+See the [release notes](docs/releases/super-alpha-0016.md).
 
 This template includes the full build shape expected by Canis:
 
