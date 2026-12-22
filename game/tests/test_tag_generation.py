@@ -57,6 +57,10 @@ static_assert(ToTagId(Tags::Enemy) == Canis::TagIdFromName("Enemy"));
     def test_empty_and_legacy_settings(self):
         self.assertEqual(self.generate('tags: []\n'), self.generate('volume: 1\n'))
 
+    def test_editor_saved_empty_sequence(self):
+        self.assertEqual(self.generate('tags:\n  []\nvolume: 1\n'), self.generate('tags: []\n'))
+        self.generate('tags:\n  - Player\n  []\n', success=False)
+
     def test_invalid_identifiers(self):
         for tag in ('None', 'class', '123Player', 'Player-Enemy', 'Player Enemy', 'A__B'):
             with self.subTest(tag=tag):

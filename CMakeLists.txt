@@ -280,6 +280,10 @@ if(NOT CANIS_PLATFORM_WEB)
   # ensure that building the executable also builds its gameplay scripts.
   add_dependencies(${PROJECT_NAME} GameCode)
 
+  if(CANIS_ENABLE_MCP AND BUILD_TESTING)
+    add_custom_target(CanisMcpDesktop DEPENDS ${PROJECT_NAME} CanisMcpTransportFixture)
+  endif()
+
   if(WIN32 AND CANIS_ENABLE_MCP)
     # App.cpp looks for libGameCode.dll with either compiler.
     set_target_properties(GameCode PROPERTIES PREFIX "lib")

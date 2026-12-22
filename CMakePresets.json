@@ -30,7 +30,8 @@
       "binaryDir": "${sourceDir}/build/mcp",
       "cacheVariables": {
         "CANIS_ENABLE_EDITOR": "ON",
-        "CANIS_ENABLE_MCP": "ON"
+        "CANIS_ENABLE_MCP": "ON",
+        "BUILD_TESTING": "ON"
       }
     },
     {
@@ -55,7 +56,7 @@
     }
   ],
   "buildPresets": [
-    {"name": "mcp", "configurePreset": "mcp", "configuration": "Release"},
+    {"name": "mcp", "configurePreset": "mcp", "configuration": "Release", "targets": ["CanisMcpDesktop"]},
     {"name": "debug", "configurePreset": "debug"},
     {"name": "release", "configurePreset": "release"},
     {"name": "web-debug", "configurePreset": "web-debug"},
